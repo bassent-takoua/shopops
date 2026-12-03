@@ -18,7 +18,7 @@ Lors d'un pic de trafic HTTP simulé sur le microservice `ui` dans le namespace 
 - **Cause racine :** Afflux soudain de requêtes HTTP simultanées saturant la capacité CPU initiale de 2 pods `ui`.
 - **Détection & Remédiation :**
   - Niveau applicatif : `metrics-server` + HPA Kubernetes (`retail`).
-  - Niveau infrastructure : Alarme CloudWatch `ShopOps-EKS-High-CPU` (`> 75%`) → SNS `shopops-eks-alerts` → Lambda `shopops-alert-handler` (`LabRole`) → archivage DynamoDB (`shopops-incidents`) et S3 (`shopops-alerts-archive-992382798085`).
+  - Niveau infrastructure : Alarme CloudWatch `ShopOps-EKS-High-CPU` (`> 75%`) → SNS `shopops-eks-alerts` → Lambda `shopops-alert-handler` (`LabRole`) → archivage DynamoDB (`shopops-incidents`) et S3 (`shopops-alerts-archive-590183664539`).
 
 ## 4. Actions Préventives
 1. Conserver les bornes HPA (`min=2`, `max=5`) et les `resources.requests/limits` sur tous les microservices critiques.
