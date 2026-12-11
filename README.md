@@ -1,3 +1,5 @@
+![Banner](./docs/images/banner.png)
+
 # 🛒 ShopOps — Plateforme E-Commerce Cloud-Native DevSecOps & FinOps sur AWS
 
 [![AWS](https://img.shields.io/badge/AWS-EKS%20v1.33-FF9900?style=flat-square&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/eks/)
@@ -7,13 +9,29 @@
 [![Prometheus](https://img.shields.io/badge/Observability-Prometheus%20%26%20Grafana-E6522C?style=flat-square&logo=prometheus&logoColor=white)](https://prometheus.io/)
 [![FinOps](https://img.shields.io/badge/FinOps-6.93%24%20%2F%2010%24-2EA44F?style=flat-square)]()
 
-**ShopOps** est un projet d'ingénierie Cloud et DevSecOps complet consistant à déployer, automatiser, sécuriser et superviser une application e-commerce distribuée (*AWS Retail Store Sample App*, 5 microservices) sur **Amazon EKS**, tout en respectant les contraintes strictes d'un environnement **AWS Academy Learner Lab** (zéro clé IAM statique, budget FinOps plafonné à **10 $**).
+**ShopOps** est un projet d'ingénierie Cloud et DevSecOps complet basé sur l'application distribuée *AWS Retail Store Sample App* (5 microservices). L'objectif est de déployer, automatiser, sécuriser et superviser cette boutique e-commerce sur **Amazon EKS**, tout en respectant les contraintes strictes d'un environnement **AWS Academy Learner Lab** (zéro clé IAM statique, budget FinOps plafonné à **10 $**).
 
 > 📄 **Rapport d'incidents :** Consulter le fichier [`POSTMORTEM.md`](./POSTMORTEM.md) pour le détail des blocages techniques rencontrés et leurs résolutions.
 
 ---
 
-## 🏗️ Architecture Globale
+## 🖥️ Aperçu de l'Application E-Commerce
+
+![Screenshot](./docs/images/screenshot.png)
+
+### Microservices Déployés (Namespace `retail`)
+
+| Microservice | Langage | Rôle & Persistance dans ShopOps |
+| :--- | :--- | :--- |
+| **[UI](./src/ui/)** | Java | Interface web storefront exposée via AWS Classic Load Balancer (HPA : 2 à 5 pods) |
+| **[Catalog](./src/catalog/)** | Go | API de gestion du catalogue de produits |
+| **[Cart](./src/cart/)** | Java | API de gestion des paniers clients connectée à **Amazon DynamoDB** (`shopops-carts`) |
+| **[Orders](./src/orders/)** | Java | API de traitement et historique des commandes |
+| **[Checkout](./src/checkout/)** | Node.js | Orchestration du tunnel de paiement et validation de commande |
+
+---
+
+## 🏗️ Architecture Cloud, DevSecOps & FinOps
 
 L'infrastructure repose sur une topologie multi-AZ (`us-east-1a` et `us-east-1b`) entièrement provisionnée via **Terraform** :
 
@@ -42,7 +60,7 @@ L'infrastructure repose sur une topologie multi-AZ (`us-east-1a` et `us-east-1b`
                                                                          ├──► DynamoDB
                                                                          └──► S3 Archive
 
-### Décisions Clés d'Architecture (FinOps & Sécurité)
+### Décisions Clés d'Architecture
 * **Optimisation Réseau FinOps :** Utilisation de deux sous-réseaux publics routés vers une *Internet Gateway* gratuite afin d'éviter le coût fixe d'une NAT Gateway (~35 $/mois), ramenant le coût réel total de l'infrastructure à **6,93 $** (sur un budget de 10 $).
 * **Gouvernance IAM Zero-Secret :** Authentification sans aucune clé d'accès statique grâce à l'utilisation exclusive du rôle préexistant **`LabRole`** (`LabInstanceProfile`) sur le cluster EKS, les nœuds EC2, le serveur Jenkins et la fonction Lambda.
 
@@ -54,7 +72,6 @@ L'infrastructure repose sur une topologie multi-AZ (`us-east-1a` et `us-east-1b`
 | :--- | :--- |
 | **Cloud & Orchestration** | Amazon EKS (v1.33), EC2 (`t3.medium` workers, `t3.small` Jenkins), VPC Multi-AZ, Classic Load Balancer |
 | **Infrastructure as Code** | Terraform (Remote Backend chiffré sur **Amazon S3** + State Locking sur **DynamoDB**) |
-| **Application (5 Microservices)** | `ui`, `catalog`, `cart-carts` (persistance **Amazon DynamoDB**), `checkout`, `orders` |
 | **CI/CD & DevSecOps** | GitHub, Jenkins (`Jenkinsfile` déclaratif), Docker multi-stage, **Trivy** (`HIGH`/`CRITICAL`), **Amazon ECR** |
 | **Observabilité & Stockage** | Helm (`kube-prometheus-stack`), Prometheus, Grafana, Alertmanager, **Amazon EBS CSI (`gp3`, 10 Go)** |
 | **Remédiation Serverless** | Amazon CloudWatch Alarms (`CPU > 75%`), Amazon SNS, **AWS Lambda (Python 3.11)**, DynamoDB, S3 |
