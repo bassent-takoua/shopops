@@ -9,9 +9,24 @@
 [![Prometheus](https://img.shields.io/badge/Observability-Prometheus%20%26%20Grafana-E6522C?style=flat-square&logo=prometheus&logoColor=white)](https://prometheus.io/)
 [![FinOps](https://img.shields.io/badge/FinOps-6.93%24%20%2F%2010%24-2EA44F?style=flat-square)]()
 
+> 🎓 **Projet DevSecOps & Cloud FinOps** — Encadré par **Pr. Meriem Belguidoum**  
+> 👥 **Réalisé par le trinôme :** **[Allali Bassent Takoua Allah , Touabi Maya Cherine, Zitouni Abderrahmane]**  
+> 🎥 **Vidéo de démonstration :** [Regarder la démonstration complète sur Google Drive](https://drive.google.com/file/d/1cy9_r28u8ZvZjfQXqZtajSaNDxjWNR2Y/view?usp=drive_link)  
+> 📄 **Analyse des incidents :** Consulter le fichier [`POSTMORTEM.md`](./POSTMORTEM.md)
+
 **ShopOps** est un projet d'ingénierie Cloud et DevSecOps complet basé sur l'application distribuée *AWS Retail Store Sample App* (5 microservices). L'objectif est de déployer, automatiser, sécuriser et superviser cette boutique e-commerce sur **Amazon EKS**, tout en respectant les contraintes strictes d'un environnement **AWS Academy Learner Lab** (zéro clé IAM statique, budget FinOps plafonné à **10 $**).
 
-> 📄 **Rapport d'incidents :** Consulter le fichier [`POSTMORTEM.md`](./POSTMORTEM.md) pour le détail des blocages techniques rencontrés et leurs résolutions.
+---
+
+## 📂 Où trouver notre travail dans ce dépôt ?
+
+Ce dépôt est un fork de *AWS Retail Store Sample App* enrichi avec notre infrastructure et nos pipelines automatisés :
+* **`terraform/`** : Provisionnement complet (VPC sans NAT Gateway, EKS v1.33, ECR, DynamoDB, S3, CloudWatch, Lambda).
+* **`Jenkinsfile`** : Pipeline CI/CD automatisé (Build Docker → Scan Trivy → Push ECR → Rolling Update EKS).
+* **`k8s/`** : Déploiement des 5 microservices, configuration HPA (`2-5` pods) et règles d'alertes Prometheus.
+* **`grafana/`** : Export JSON de notre dashboard de supervision personnalisé.
+* **`lambda/`** : Script Python de remédiation et d'archivage des alertes CloudWatch vers DynamoDB et S3.
+* **`POSTMORTEM.md` & `cleanup.sh`** : Bilan des incidents résolus et script de nettoyage FinOps.
 
 ---
 
